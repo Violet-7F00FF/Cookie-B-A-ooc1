@@ -349,6 +349,7 @@ html.capture .rh h1{font-size:34px}
         <textarea id="input" spellcheck="false" placeholder="<<연애온도진단>>&#10;[PC]&#10;이름: ...&#10;..."></textarea>
         <div class="btns">
           <button class="btn primary" id="go">보고서 발급</button>
+          <button class="btn" id="clearIn">입력 지우기</button>
         </div>
         <div class="err" id="err"></div>
       </div>
@@ -537,7 +538,7 @@ const DEFAULT_COLORS = {pc:'#d2453b', npc:'#2f5aa8'};
 let aiColors = {...DEFAULT_COLORS};
 let colors = {...DEFAULT_COLORS};
 function normHex(v){
-  const m = String(v||'').match(/#?([0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])/);
+  const m = String(v||'').match(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-zA-Z])/) || String(v||'').match(/(?:^|[\s|,(])([0-9a-fA-F]{6})(?![0-9a-zA-Z])/);
   if(!m) return null;
   let h = m[1]; if(h.length===3) h = h.split('').map(c=>c+c).join('');
   return '#'+h.toLowerCase();
@@ -776,6 +777,13 @@ $('#npcName').addEventListener('input', ()=>{ $('#oocText').textContent = buildO
 try{ const v=localStorage.getItem('lt-npc'); if(v){ $('#npcName').value=v; $('#oocText').textContent=buildOOC(); } }catch{}
 $('#copyOoc').onclick = async()=>{ await copy(buildOOC()); toast($('#npcName').value.trim() ? `${$('#npcName').value.trim()} 지정 OOC를 복사했어요` : 'OOC를 복사했어요'); };
 $('#go').onclick = ()=>render($('#input').value);
+$('#clearIn').onclick = ()=>{
+  const ta = $('#input');
+  if(!ta.value.trim()){ toast('이미 비어 있어요'); return; }
+  ta.value = ''; $('#err').textContent = '';
+  try{ localStorage.removeItem('lt-last'); }catch{}
+  ta.focus(); toast('입력을 지웠어요');
+};
 $('#back').onclick = ()=>{ $('#reportWrap').hidden = true; $('#intake').hidden = false; window.scrollTo(0,0); };
 $('#png').onclick = savePNG;
 
